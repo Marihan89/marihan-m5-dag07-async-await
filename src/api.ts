@@ -136,3 +136,34 @@ export async function laddaMeny(
         vidTillstand({ typ: 'fel', meddelande: err.message })
     }
 }
+
+// Extra Assignment hamtaAllaForsiktigt(idLista)
+export async function hamtaAllaForsiktigt(
+    idLista: number[]
+): Promise<{
+    success: Ratt[]
+    failure: { id: number; e: Error; msg: string }[]
+}> {
+    const ms = 15
+
+    const items = await Promise.allSettled(
+        idLista.map((id) => hamtaRattFranServer(id, ms))
+    )
+    const success: Ratt[] = []
+    const failure: { id: number; e: Error; msg: string }[] = []
+    for (const [index, item] of items.entries()) {
+        if (item.status === 'fulfilled') success.push(item.value)
+        else {
+            const error =
+                item.reason instanceof Error
+                    ? item.reason
+                    : new Error(String(item.reason))
+            failure.push({
+                id: idLista[index],
+                e: error,
+                msg: error.message
+            })
+        }
+    }
+    return { success, failure }
+}
