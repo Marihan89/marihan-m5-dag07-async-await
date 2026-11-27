@@ -29,47 +29,81 @@ export async function hamtaRattEllerNull(id: number): Promise<Ratt | null> {
 }
 
 // 4. Hämta två rätter EFTER varandra (await, sedan await). Returnerar [ratt1, ratt2]. ms är väntetiden per anrop.
+
 export async function hamtaTvaRatterEfterVarandra(
     id1: number,
+
     id2: number,
+
     ms: number = 100
 ): Promise<Ratt[]> {
     // TODO
+
+    const item1 = await hamtaRattFranServer(id1, ms)
+
+    const item2 = await hamtaRattFranServer(id2, ms)
+
+    return [item1, item2]
 }
 
 // 5. Samma sak, men båda ANROPEN startas samtidigt (Promise.all). Ska gå dubbelt så snabbt.
+
 export async function hamtaTvaRatterParallellt(
     id1: number,
+
     id2: number,
+
     ms: number = 100
 ): Promise<Ratt[]> {
     // TODO
+
+    // parallel is faster as they start at the same time
+    const [item1, item2] = await Promise.all([
+        hamtaRattFranServer(id1, ms),
+
+        hamtaRattFranServer(id2, ms)
+    ])
+
+    return [item1, item2]
 }
 
 // 6. Försök upp till maxForsok gånger. anropFn är en funktion som returnerar en promise.
+
 //    Lyckas något försök: returnera resultatet. Misslyckas alla: kasta det SISTA felet.
+
 //    Tips: en for-loop med try/catch inuti, och spara det senaste felet i en variabel.
+
 export async function hamtaMedForsok<T>(
     anropFn: () => Promise<T>,
+
     maxForsok: number
 ): Promise<T> {
     // TODO
 }
 
 // 7. Ge en promise en tidsgräns. Är den inte klar inom ms millisekunder: avvisa med
+
 //    new Error("Tidsgränsen överskreds"). Tips: Promise.race med en promise som avvisas efter ms.
+
 export function medTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
     // TODO
 }
 
 // 8. Tillståndsmaskinen för att ladda något: laddar -> klar / tomt / fel.
+
 //    hamtaFn returnerar en promise med en lista. vidTillstand anropas med ett objekt:
+
 //      { typ: "laddar" }                       först av allt
+
 //      { typ: "klar", ratter: [...] }          om listan har innehåll
+
 //      { typ: "tomt" }                         om listan är tom
+
 //      { typ: "fel", meddelande: "..." }       om hamtaFn misslyckas (felets message)
+
 export async function laddaMeny(
     hamtaFn: () => Promise<Ratt[]>,
+
     vidTillstand: (tillstand: Tillstand) => void
 ): Promise<void> {
     // TODO
