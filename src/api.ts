@@ -125,4 +125,14 @@ export async function laddaMeny(
     vidTillstand: (tillstand: Tillstand) => void
 ): Promise<void> {
     // TODO
+    vidTillstand({ typ: 'laddar' })
+    try {
+        const ratter = await hamtaFn()
+        if (ratter.length > 0) vidTillstand({ typ: 'klar', ratter })
+        else {
+            vidTillstand({ typ: 'tomt' })
+        }
+    } catch (err: any) {
+        vidTillstand({ typ: 'fel', meddelande: err.message })
+    }
 }
